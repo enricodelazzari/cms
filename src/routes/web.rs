@@ -1,9 +1,11 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::welcome;
+use crate::routes::admin;
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.redirect("/", "/admin");
+
+    admin::routes(route);
 
     route.fallback(async || laravel::abort(404));
 }

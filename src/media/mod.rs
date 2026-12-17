@@ -47,3 +47,9 @@ pub async fn delete(id: i64) -> laravel::Result<bool> {
 pub async fn export_files() -> laravel::Result<Vec<ExportFile>> {
     Ok(Vec::new())
 }
+
+/// Changes a media item's alt text. Returns `None` when the item doesn't exist.
+pub async fn update_alt(id: i64, alt: Option<String>) -> laravel::Result<Option<MediaItem>> {
+    let _ = (id, alt);
+    Err(laravel::Error::msg("media::update_alt is not implemented yet"))
+}

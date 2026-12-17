@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 interface Props {
     error: {
         status: number;
@@ -7,15 +9,16 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
-            </div>
-        </>
+        <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-6">
+            <main className="flex items-center gap-4 text-zinc-500">
+                <span className="border-r border-zinc-300 pr-4 text-lg font-medium text-zinc-900 dark:border-zinc-700 dark:text-zinc-100">
+                    {error.status}
+                </span>
+                <p className="text-sm">{error.message}</p>
+            </main>
+            <Link href="/admin" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
+                Back to the admin
+            </Link>
+        </div>
     );
 }
