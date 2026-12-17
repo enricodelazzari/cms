@@ -1,9 +1,12 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{site_preview, welcome};
+use crate::http::handlers::site_preview;
+use crate::routes::admin;
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.redirect("/", "/admin");
+
+    admin::routes(route);
 
     route.get("/_site", site_preview::index);
     route.get("/_site/{*path}", site_preview::show);
