@@ -37,10 +37,29 @@ Nothing you change is public until it is **published** and the site is **built a
 
 ## Templates
 
-The active theme renders each item with a template. Leave `template` empty for the default;
-themes may offer alternatives such as `full-width` or `landing`. Theme templates receive
-`site` (settings and menus), `post` (with `content_html`, `categories`, `tags`, `permalink`,
-`seo`) and, on listings, `posts` with pagination.
+The active theme (`themes/<name>/`, minijinja) renders each item. Leave `template` empty for
+the default; a value `wide` selects `page-wide.html` if the theme has it (the default theme
+does). Missing templates fall back to `themes/default`.
+
+Context available to theme authors:
+
+- Everywhere: `site` (all settings incl. custom keys, `base_url`, `feed_url`),
+  `menus.<location>` (`label`, `url`, absolute `href`, `children`), `categories`, `tags`,
+  `recent_posts` (5), `seo` (`title`, `description`, `canonical`, `og_image`, `og_type`,
+  `noindex`), `page_type` (`home|single|page|archive|404`), `generated_at`.
+- A post object: `id, kind, title, slug, path, url, excerpt, status, is_draft, template,
+  parent_id, menu_order, content_html` (main item only), `published_at`, `updated_at`,
+  `categories`, `tags`, `featured_image` (`id, url, alt, mime_type, conversions`), `meta`
+  (the custom SEO map).
+- A term object: `id, taxonomy, name, slug, description, parent_id, path, url, count`.
+- `single.html`: `post`, `previous_post`, `next_post`. `page.html`: `page` (= `post`),
+  `children`. `index.html` and `archive.html`: `posts`, `pagination` (`current, total,
+  per_page, total_items, prev_url, next_url, pages[]`), `term` on archives.
+- Helpers: `url(path)` absolute URL, `asset(path)` theme asset URL,
+  `date(ts, format="%B %-d, %Y")`, plus the `tojson` and `urlencode` filters.
+
+Site-relative links and images in Markdown (`/media/1/photo.png`, `/about/`) are made
+absolute against `base_url` when rendered.
 
 ## Workflow
 

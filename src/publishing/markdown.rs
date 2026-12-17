@@ -4,7 +4,9 @@ use laravel::prelude::*;
 use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, TagEnd, html};
 
 /// Renders Markdown to HTML with GitHub-flavoured extensions and stable heading anchors.
-pub fn to_html(markdown: &str) -> String {
+/// Site-relative links and images (`/media/1/photo.png`) are made absolute against
+/// `base_url`, so they work in feeds and in subdirectory deployments alike.
+pub fn to_html(markdown: &str, base_url: &str) -> String {
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
         | Options::ENABLE_STRIKETHROUGH
@@ -13,10 +15,22 @@ pub fn to_html(markdown: &str) -> String {
         | Options::ENABLE_SMART_PUNCTUATION;
     let mut events: Vec<Event> = Parser::new_ext(markdown, options).collect();
     add_heading_ids(&mut events);
+    absolutize(&mut events, base_url.trim_end_matches('/'));
 
     let mut output = String::with_capacity(markdown.len() * 3 / 2);
     html::push_html(&mut output, events.into_iter());
     output
+}
+
+fn absolutize(events: &mut [Event], base_url: &str) {
+    for event in events {
+        if let Event::Start(Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. }) = event
+            && dest_url.starts_with('/')
+            && !dest_url.starts_with("//")
+        {
+            *dest_url = CowStr::from(format!("{base_url}{dest_url}"));
+        }
+    }
 }
 
 /// Plain text of a Markdown document, for excerpts and feed descriptions.
@@ -83,6 +97,7 @@ mod tests {
     fn renders_extensions_and_heading_ids() {
         let html = to_html(
             "# Hello World\n\n## Hello World\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n~~old~~\n\n- [x] done\n\nNote[^1]\n\n[^1]: A footnote.\n",
+            "https://example.com",
         );
 
         assert!(html.contains(r#"<h1 id="hello-world">Hello World</h1>"#));
@@ -94,8 +109,21 @@ mod tests {
     }
 
     #[test]
+    fn site_relative_urls_become_absolute() {
+        let html = to_html(
+            "![a](/media/1/a.png) [b](/about/) [c](//cdn.example.com/x) [d](#top)",
+            "https://example.com/",
+        );
+
+        assert!(html.contains(r#"src="https://example.com/media/1/a.png""#));
+        assert!(html.contains(r#"href="https://example.com/about/""#));
+        assert!(html.contains(r#"href="//cdn.example.com/x""#));
+        assert!(html.contains(r##"href="#top""##));
+    }
+
+    #[test]
     fn explicit_heading_ids_are_kept() {
-        assert!(to_html("## Intro {#start}").contains(r#"<h2 id="start">Intro</h2>"#));
+        assert!(to_html("## Intro {#start}", "").contains(r#"<h2 id="start">Intro</h2>"#));
     }
 
     #[test]

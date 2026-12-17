@@ -293,7 +293,7 @@ impl Site {
             "path": path,
             "url": self.url(&path),
             "excerpt": excerpt(post),
-            "content_html": if with_content { markdown::to_html(&post.content) } else { String::new() },
+            "content_html": if with_content { markdown::to_html(&post.content, &self.settings.base_url) } else { String::new() },
             "status": post.status,
             "is_draft": post.status == PostStatus::Draft,
             "published_at": permalinks::date_of(post).to_string(),
@@ -430,7 +430,7 @@ impl Site {
                 rfc2822(permalinks::date_of(post)),
                 xml(&excerpt(post)),
                 categories,
-                markdown::to_html(&post.content).replace("]]>", "]]]]><![CDATA[>"),
+                markdown::to_html(&post.content, &self.settings.base_url).replace("]]>", "]]]]><![CDATA[>"),
             ));
         }
         let built = self
