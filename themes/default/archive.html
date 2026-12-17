@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import post_card, pager %}
+{% block content %}
+<header class="archive-header">
+  <p class="eyebrow">{{ "Category" if term.taxonomy == "category" else "Tag" }}</p>
+  <h1>{{ term.name }}</h1>
+  {% if term.description %}<p>{{ term.description }}</p>{% endif %}
+</header>
+{% for post in posts %}
+  {{ post_card(post) }}
+{% endfor %}
+{{ pager(pagination) }}
+{% endblock %}

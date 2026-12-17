@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import meta %}
+{% block content %}
+<article class="entry">
+  <header class="entry-header">
+    <h1>{{ post.title }}</h1>
+    {{ meta(post) }}
+  </header>
+  {% if post.featured_image %}
+  <figure class="entry-image">
+    <img src="{{ post.featured_image.conversions.large or post.featured_image.url }}" alt="{{ post.featured_image.alt }}">
+  </figure>
+  {% endif %}
+  <div class="prose">
+    {{ post.content_html | safe }}
+  </div>
+  {% if post.tags %}
+  <footer class="entry-tags">
+    <ul>{% for tag in post.tags %}<li><a href="{{ tag.url }}">#{{ tag.name }}</a></li>{% endfor %}</ul>
+  </footer>
+  {% endif %}
+</article>
+{% if previous_post or next_post %}
+<nav class="post-nav" aria-label="More posts">
+  {% if previous_post %}<a rel="prev" href="{{ previous_post.url }}"><span>Previous</span>{{ previous_post.title }}</a>{% endif %}
+  {% if next_post %}<a rel="next" href="{{ next_post.url }}"><span>Next</span>{{ next_post.title }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

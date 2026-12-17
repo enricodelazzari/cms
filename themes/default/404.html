@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="not-found">
+  <h1>Page not found</h1>
+  <p>Sorry, there is nothing here. Try the <a href="{{ url('/') }}">home page</a>{% if recent_posts %} or one of the latest posts{% endif %}.</p>
+  {% if recent_posts %}
+  <ul>{% for post in recent_posts %}<li><a href="{{ post.url }}">{{ post.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

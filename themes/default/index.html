@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import post_card, pager %}
+{% block content %}
+<h1 class="visually-hidden">{{ site.title }}</h1>
+{% for post in posts %}
+  {{ post_card(post) }}
+{% else %}
+  <p class="empty">Nothing published yet.</p>
+{% endfor %}
+{{ pager(pagination) }}
+{% endblock %}

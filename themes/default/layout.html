@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ seo.title }}</title>
+  {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+  {% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+  {% if seo.noindex %}<meta name="robots" content="noindex">{% endif %}
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:type" content="{{ seo.og_type }}">
+  {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
+  {% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
+  {% if seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}">
+  <meta name="twitter:card" content="summary_large_image">{% endif %}
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ site.feed_url }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ page_type }}">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="{{ url('/') }}">{{ site.title }}</a>
+      {% if site.tagline %}<p class="site-tagline">{{ site.tagline }}</p>{% endif %}
+      {% if menus.primary %}
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          {% for item in menus.primary %}
+          <li>
+            <a href="{{ item.href }}">{{ item.label }}</a>
+            {% if item.children %}
+            <ul>
+              {% for child in item.children %}<li><a href="{{ child.href }}">{{ child.label }}</a></li>{% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="content" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      {% if menus.footer %}
+      <nav aria-label="Footer">
+        <ul>{% for item in menus.footer %}<li><a href="{{ item.href }}">{{ item.label }}</a></li>{% endfor %}</ul>
+      </nav>
+      {% endif %}
+      {% if categories %}
+      <nav aria-label="Categories">
+        <ul>{% for term in categories %}<li><a href="{{ term.url }}">{{ term.name }}</a></li>{% endfor %}</ul>
+      </nav>
+      {% endif %}
+      <p>&copy; {{ generated_at | date('%Y') }} {{ site.title }} &middot; <a href="{{ site.feed_url }}">RSS</a></p>
+    </div>
+  </footer>
+</body>
+</html>

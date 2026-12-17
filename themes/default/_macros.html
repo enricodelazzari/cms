@@ -1,0 +1,31 @@
+{% macro post_card(post) %}
+<article class="card">
+  {% if post.featured_image %}
+  <a href="{{ post.url }}" class="card-image" tabindex="-1" aria-hidden="true">
+    <img src="{{ post.featured_image.conversions.thumb or post.featured_image.url }}" alt="" loading="lazy">
+  </a>
+  {% endif %}
+  <h2 class="card-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+  {{ meta(post) }}
+  {% if post.excerpt %}<p class="card-excerpt">{{ post.excerpt }}</p>{% endif %}
+</article>
+{% endmacro %}
+
+{% macro meta(post) %}
+<p class="meta">
+  <time datetime="{{ post.published_at }}">{{ post.published_at | date }}</time>
+  {% if post.categories %}
+  &middot; {% for term in post.categories %}<a href="{{ term.url }}">{{ term.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+  {% endif %}
+</p>
+{% endmacro %}
+
+{% macro pager(pagination) %}
+{% if pagination.total > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.prev_url %}<a rel="prev" href="{{ pagination.prev_url }}">&larr; Newer</a>{% endif %}
+  <span>Page {{ pagination.current }} of {{ pagination.total }}</span>
+  {% if pagination.next_url %}<a rel="next" href="{{ pagination.next_url }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
