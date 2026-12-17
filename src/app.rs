@@ -13,7 +13,9 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(|providers| {
             providers.add(spatie_sluggable::service_provider());
+            providers.add(spatie_medialibrary::service_provider());
         })
+        .with_services(crate::media::register)
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
