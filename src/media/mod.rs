@@ -12,6 +12,7 @@
 //! CONTRACT (owned by the media task): other modules call only the items below.
 
 mod files;
+mod remote;
 
 use base64::Engine;
 use laravel::container::{Inject, Registrar};
@@ -161,7 +162,19 @@ pub async fn store_from_url(url: &str, alt: Option<String>) -> laravel::Result<M
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err(laravel::Error::msg("only http(s) URLs can be imported"));
     }
-    let response = client::get(url).ensure_successful().stream().await?;
+    let host = laravel::http::client::reqwest::Url::parse(url)
+        .map_err(|error| laravel::Error::msg(format!("invalid URL: {error}")))?
+        .host_str()
+        .map(str::to_owned)
+        .unwrap_or_default();
+    if host.is_empty() || remote::is_private_literal(&host) {
+        return Err(laravel::Error::msg("only public hosts can be imported from"));
+    }
+    let response = client::get(url)
+        .configure_transport(remote::guard)
+        .ensure_successful()
+        .stream()
+        .await?;
     let content_type = response
         .header("content-type")
         .and_then(|value| value.split(';').next())
