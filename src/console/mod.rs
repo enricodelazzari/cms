@@ -1,4 +1,5 @@
 mod inspire;
+mod site_build;
 
 use laravel::schedule::{self, Schedule};
 
